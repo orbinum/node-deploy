@@ -19,10 +19,10 @@
 #   # (use RPC_PORT instead of 9944 if you changed it)
 
 services:
-  orbinum-indexer-rpc:
+  orbinum-private-rpc:
     image: ${ORBINUM_IMAGE:-ghcr.io/orbinum/node:testnet-latest}
     platform: linux/amd64
-    container_name: orbinum-indexer-rpc
+    container_name: orbinum-private-rpc
     network_mode: host
     dns:
       - 8.8.8.8
@@ -48,7 +48,7 @@ services:
       --prometheus-port ${METRICS_PORT:-9615}
       --log info
     volumes:
-      - indexer-rpc-data:/data
+      - private-rpc-data:/data
       - ../chainspec/testnet-spec.json:/chain-specs/testnet-spec.json:ro
     restart: unless-stopped
     healthcheck:
@@ -67,7 +67,7 @@ services:
     cpus: ${RPC_CPUS:-1.5}
     labels:
       com.centurylinklabs.watchtower.enable: "true"
-      com.centurylinklabs.watchtower.scope: "indexer-rpc"
+      com.centurylinklabs.watchtower.scope: "private-rpc"
     logging:
       driver: "json-file"
       options:
@@ -76,14 +76,14 @@ services:
 
   watchtower:
     image: ghcr.io/nicholas-fedor/watchtower:latest
-    container_name: orbinum-watchtower-indexer-rpc
+    container_name: orbinum-watchtower-private-rpc
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       WATCHTOWER_POLL_INTERVAL: "300"
       WATCHTOWER_LABEL_ENABLE: "true"
-      WATCHTOWER_SCOPE: "indexer-rpc"
+      WATCHTOWER_SCOPE: "private-rpc"
       WATCHTOWER_ROLLING_RESTART: "true"
       # A container a bad image left `created` or `restarting` is invisible to a default
       # Watchtower — it scans running containers only — so it stays down until a human
@@ -93,13 +93,13 @@ services:
       WATCHTOWER_REVIVE_STOPPED: "true"
       WATCHTOWER_INCLUDE_RESTARTING: "true"
       # Delete the replaced image after each update. Keeping every one filled the
-      # indexer-rpc disk (39 images) and stalled the node. Rollback pulls the previous
+      # private-rpc disk (39 images) and stalled the node. Rollback pulls the previous
       # version tag from ghcr instead: ORBINUM_IMAGE=ghcr.io/orbinum/node:<tag>.
       WATCHTOWER_CLEANUP: "true"
       WATCHTOWER_LOG_LEVEL: "info"
     labels:
       com.centurylinklabs.watchtower.enable: "false"
-      com.centurylinklabs.watchtower.scope: "indexer-rpc"
+      com.centurylinklabs.watchtower.scope: "private-rpc"
 
 volumes:
-  indexer-rpc-data:
+  private-rpc-data:

@@ -218,7 +218,7 @@ The endpoint is ready to use as:
 
 The guide above sets up a **public** endpoint (Cloudflare + Caddy + a domain).
 If you just want a synced node for **your own** app, indexer, script, or local
-development — not a public service — use [`testnet/indexer-rpc`](../testnet/indexer-rpc)
+development — not a public service — use [`testnet/private-rpc`](../testnet/private-rpc)
 instead.
 
 It serves RPC on **localhost only**: nothing is reachable from the internet, so
@@ -228,7 +228,7 @@ archive node feeding only you. It is **not** a bootnode, so `RPC_NODE_KEY` can b
 any value.
 
 ```bash
-cd testnet/indexer-rpc
+cd testnet/private-rpc
 cp .env.example .env          # fill RPC_NODE_KEY (openssl rand -hex 32)
 docker compose up -d
 ```

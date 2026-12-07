@@ -108,7 +108,7 @@ services:
       WATCHTOWER_REVIVE_STOPPED: "true"
       WATCHTOWER_INCLUDE_RESTARTING: "true"
       # Delete the replaced image after each update. Keeping every one filled the
-      # indexer-rpc disk (39 images) and stalled the node. Rollback pulls the previous
+      # private-rpc disk (39 images) and stalled the node. Rollback pulls the previous
       # version tag from ghcr instead: ORBINUM_IMAGE=ghcr.io/orbinum/node:<tag>.
       WATCHTOWER_CLEANUP: "true"
       WATCHTOWER_LOG_LEVEL: "info"

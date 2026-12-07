@@ -68,7 +68,7 @@ type = "substrate"
 #                         serves the explorer and the public, and a second heavy consumer
 #                         on it is what caused the explorer self-DoS.
 #
-#   ws://10.0.0.30:9944   the indexer's node. The right long-term home — a private node
+#   ws://10.0.0.30:9944   the private-rpc node. The right long-term home — a private node
 #                         with one other consumer — but it is loopback-only until that
 #                         box opts in (RPC_EXTERNAL in its .env.example, plus a firewall
 #                         rule keeping 9944 off the public interface).
