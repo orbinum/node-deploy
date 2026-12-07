@@ -1,18 +1,33 @@
-# Orbinum Testnet — dedicated ARCHIVE RPC node for the indexer.
+# Orbinum Testnet — private ARCHIVE RPC node (for the indexer).
 #
-# Runs on the SAME box as the indexer writer. The writer talks to it over
-# localhost (127.0.0.1 on RPC_PORT, default 9944) so its RPC traffic never
-# touches the public rpc-1/rpc-2 — that sharing caused the explorer self-DoS.
+# Runs on the SAME box as the indexer writer, which reads it over localhost so
+# its RPC traffic never touches the public rpc-1/rpc-2 — that sharing caused the
+# explorer self-DoS. Two containers: the node and Watchtower.
 #
-# Archive: keeps full historical state (--state-pruning archive) so the writer
-# can backfill / re-index any block. A pruned node discards old state and the
-# writer fails with "State already discarded".
-#
-# RPC is bound to loopback only (no --rpc-external, no Caddy, no ports:). It is
+# ─── Exposure ────────────────────────────────────────────────────────────────
+# RPC binds to loopback only (no --rpc-external, no Caddy, no ports:). It is
 # reachable via `docker exec` and by other containers through host networking,
 # never from the internet.
 #
-# Deploy:
+# ─── Storage ─────────────────────────────────────────────────────────────────
+# Archive (--state-pruning archive) so the writer can backfill / re-index any
+# block. A pruned node discards old state and the writer fails with
+# "State already discarded".
+#
+# ─── Updates (Watchtower) ────────────────────────────────────────────────────
+# Polls every 5 min and rolls the node onto a new image published under the
+# same tag.
+#   - INCLUDE_STOPPED / REVIVE_STOPPED / INCLUDE_RESTARTING: a default
+#     Watchtower scans running containers only, so one a bad image left
+#     `created` or `restarting` stayed down until a human visited the host
+#     (what rc.23 cost). These scan it and start it once a fixed image is out.
+#   - CLEANUP: deletes the replaced image. Keeping every one filled the
+#     private-rpc disk (39 images) and stalled the node.
+#   - Rollback: pin a version tag from ghcr instead,
+#     ORBINUM_IMAGE=ghcr.io/orbinum/node:<tag>.
+# Scoped to "private-rpc", so it only touches this stack's node.
+#
+# ─── Deploy ──────────────────────────────────────────────────────────────────
 #   cp .env.example .env      # fill RPC_NODE_KEY
 #   docker compose up -d
 #   # wait for full sync, then point the indexer at ws://127.0.0.1:9944
@@ -85,16 +100,9 @@ services:
       WATCHTOWER_LABEL_ENABLE: "true"
       WATCHTOWER_SCOPE: "private-rpc"
       WATCHTOWER_ROLLING_RESTART: "true"
-      # A container a bad image left `created` or `restarting` is invisible to a default
-      # Watchtower — it scans running containers only — so it stays down until a human
-      # visits the host. That is what rc.23 cost. These three make it part of the scan
-      # and start it once a fixed image is published under the same tag.
       WATCHTOWER_INCLUDE_STOPPED: "true"
       WATCHTOWER_REVIVE_STOPPED: "true"
       WATCHTOWER_INCLUDE_RESTARTING: "true"
-      # Delete the replaced image after each update. Keeping every one filled the
-      # private-rpc disk (39 images) and stalled the node. Rollback pulls the previous
-      # version tag from ghcr instead: ORBINUM_IMAGE=ghcr.io/orbinum/node:<tag>.
       WATCHTOWER_CLEANUP: "true"
       WATCHTOWER_LOG_LEVEL: "info"
     labels:

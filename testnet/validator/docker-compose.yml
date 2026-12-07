@@ -1,12 +1,29 @@
 # Orbinum Testnet — validator.
 #
-# Authors blocks. No public RPC: `--rpc-methods Unsafe` is only safe because
-# nothing is published (no --rpc-external, no Caddy, no ports:), so the RPC is
-# reachable solely through `docker exec` — which is how session keys get
-# inserted. Needs TCP 30333 reachable from the internet for libp2p.
+# Authors blocks. Two containers: the node and Watchtower.
 #
+# ─── Network ─────────────────────────────────────────────────────────────────
+# Needs TCP P2P_PORT (30333) reachable from the internet for libp2p.
+# RPC is published on loopback only (RPC_BIND, default 127.0.0.1): no
+# --rpc-external, no Caddy, never on a public interface. That is the only reason
+# `--rpc-methods Unsafe` is safe here, and it is how session keys get inserted.
+#
+# ─── Identity ────────────────────────────────────────────────────────────────
 # VALIDATOR_NODE_KEY pins the peer identity: change it and the node appears as
-# a different peer to the network. Keys live in the volume, not in the image.
+# a different peer to the network. Session keys live in the volume, not in the
+# image.
+#
+# ─── Updates (Watchtower) ────────────────────────────────────────────────────
+# Polls every 5 min and rolls the node onto a new image published under the
+# same tag.
+#   - INCLUDE_STOPPED / REVIVE_STOPPED / INCLUDE_RESTARTING: a default
+#     Watchtower scans running containers only, so one a bad image left
+#     `created` or `restarting` stayed down until a human visited the host
+#     (what rc.23 cost). These scan it and start it once a fixed image is out.
+#   - CLEANUP: deletes the replaced image. Keeping every one filled the
+#     private-rpc disk (39 images) and stalled the node.
+#   - Rollback: pin a version tag from ghcr instead,
+#     ORBINUM_IMAGE=ghcr.io/orbinum/node:<tag>.
 
 services:
   orbinum-validator:
@@ -72,16 +89,9 @@ services:
       WATCHTOWER_POLL_INTERVAL: "300"
       WATCHTOWER_LABEL_ENABLE: "true"
       WATCHTOWER_ROLLING_RESTART: "true"
-      # A container a bad image left `created` or `restarting` is invisible to a default
-      # Watchtower — it scans running containers only — so it stays down until a human
-      # visits the host. That is what rc.23 cost. These three make it part of the scan
-      # and start it once a fixed image is published under the same tag.
       WATCHTOWER_INCLUDE_STOPPED: "true"
       WATCHTOWER_REVIVE_STOPPED: "true"
       WATCHTOWER_INCLUDE_RESTARTING: "true"
-      # Delete the replaced image after each update. Keeping every one filled the
-      # private-rpc disk (39 images) and stalled the node. Rollback pulls the previous
-      # version tag from ghcr instead: ORBINUM_IMAGE=ghcr.io/orbinum/node:<tag>.
       WATCHTOWER_CLEANUP: "true"
       WATCHTOWER_LOG_LEVEL: "info"
     labels:
