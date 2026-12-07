@@ -2,6 +2,10 @@
 
 The RPC node exposes a public HTTP/WebSocket endpoint for wallets, dApps, and the explorer. It does **not** participate in consensus.
 
+Stack: `testnet/rpc` or `mainnet/rpc`. Before you start, read
+[Getting started](getting-started.md). Only need an endpoint for yourself? Use a
+[private RPC](private-rpc.md) instead: no domain, Cloudflare or TLS involved.
+
 > **We strongly recommend running the public RPC behind [Cloudflare](https://www.cloudflare.com/).**
 > A public RPC is an open attack surface — Cloudflare provides L3/L4 + L7 DDoS
 > protection, edge rate limiting, and TLS, while the origin (Caddy + the node)
@@ -80,13 +84,13 @@ cp .env.example .env
 
 Edit `.env` and set:
 
-| Variable         | What to set                                                                    |
-| ---------------- | ------------------------------------------------------------------------------ |
-| `RPC_NAME`       | Required. Identifiable name shown in telemetry (e.g. `Orbinum-RPC-1`).         |
-| `RPC_NODE_KEY`   | This node's libp2p key — generate with `openssl rand -hex 32`.                 |
-| `RPC_DOMAIN`     | Public domain with a DNS A record pointing to this VPS's public IP.            |
-| `TELEMETRY_URL`  | On by default; set empty to opt out. See [Telemetry](../README.md#telemetry).  |
-| `RESERVED_NODES` | Empty, or your validator as a sentry. See [Validator](../README.md#validator). |
+| Variable         | What to set                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `RPC_NAME`       | Required. Identifiable name shown in telemetry (e.g. `Orbinum-RPC-1`).                                    |
+| `RPC_NODE_KEY`   | This node's libp2p key — generate with `openssl rand -hex 32`.                                            |
+| `RPC_DOMAIN`     | Public domain with a DNS A record pointing to this VPS's public IP.                                       |
+| `TELEMETRY_URL`  | On by default; set empty to opt out. See [Telemetry](telemetry.md).                                       |
+| `RESERVED_NODES` | Empty, or your validator as a sentry. See [Validator](validator.md#3-put-it-behind-sentries-recommended). |
 
 > **Keep `RPC_NODE_KEY` stable** — this node's PeerId goes public in `bootNodes`.
 > If the key changes, the PeerId changes and the chain spec's bootnode entry breaks.
@@ -125,6 +129,8 @@ directly (15-year validity, no challenge), it's trusted only by Cloudflare (whic
 is all the second hop needs), and it never needs renewal or a public port-80
 challenge.
 
+### Setting it up
+
 1. Cloudflare → **SSL/TLS → Origin Server → Create Certificate** for
    `*.testnet.orbinum.io`. The private key is shown **once**.
 2. Save the two PEM blocks next to the compose file:
@@ -143,6 +149,18 @@ with `tls /etc/caddy/origin.pem /etc/caddy/origin.key`.
 > `rpc-1.testnet.orbinum.io`. Order an **Advanced Certificate** for
 > `*.testnet.orbinum.io` under SSL/TLS → Edge Certificates, and set SSL/TLS mode
 > to **Full (Strict)**.
+
+### Running without Cloudflare
+
+Not recommended for a public endpoint: the node is then directly exposed,
+without the edge protection. If you do, drop this line from `common/Caddyfile`:
+
+```caddy
+tls /etc/caddy/origin.pem /etc/caddy/origin.key
+```
+
+That re-enables Caddy's automatic Let's Encrypt, which needs ports `80` and
+`443` open to the whole internet. Skip the origin certificate files.
 
 ## Start the RPC node
 
@@ -214,41 +232,15 @@ The endpoint is ready to use as:
 - `https://rpc-1.testnet.orbinum.io` — HTTP RPC
 - `wss://rpc-1.testnet.orbinum.io` — WebSocket (Polkadot.js, Talisman)
 
-## Private RPC (run your own, for your own use)
+## Operating it
 
-The guide above sets up a **public** endpoint (Cloudflare + Caddy + a domain).
-If you just want a synced node for **your own** app, indexer, script, or local
-development — not a public service — use [`testnet/private-rpc`](../testnet/private-rpc)
-instead.
+Logs, sync status, stopping and applying `.env` changes work as for every
+stack: see [Day-to-day commands](getting-started.md#day-to-day-commands). The
+service name is `orbinum-rpc-node`.
 
-It serves RPC on **localhost only**: nothing is reachable from the internet, so
-there's no firewall mistake to make and no Cloudflare/Caddy/TLS to set up. It
-still syncs from the public bootnodes in the spec, so you get a fully synced
-archive node feeding only you. It is **not** a bootnode, so `RPC_NODE_KEY` can be
-any value.
+To deploy a change to `common/Caddyfile`, recreate Caddy. A `restart` keeps
+serving the old file:
 
 ```bash
-cd testnet/private-rpc
-cp .env.example .env          # fill RPC_NODE_KEY (openssl rand -hex 32)
-docker compose up -d
-```
-
-Consume it from the same machine:
-
-- `ws://127.0.0.1:9944` — WebSocket (Substrate)
-- `http://127.0.0.1:9944` — HTTP (EVM / JSON-RPC)
-
-## Useful Commands
-
-```bash
-# Stop the node
-docker compose down
-
-# Full reset
-docker compose down -v
-
-# Check sync status (inside the container — no Origin needed)
-docker exec orbinum-rpc-node curl -s -H "Content-Type: application/json" \
-  -d '{"id":1,"jsonrpc":"2.0","method":"system_syncState","params":[]}' \
-  http://localhost:9944
+docker compose up -d --force-recreate caddy
 ```
