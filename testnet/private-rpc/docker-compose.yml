@@ -55,6 +55,7 @@ services:
       --rpc-max-connections 200
       --state-pruning archive
       --blocks-pruning archive
+      --runtime-cache-size 32
       --db-cache ${RPC_DB_CACHE:-1024}
       --trie-cache-size ${RPC_TRIE_CACHE:-134217728}
       --no-mdns

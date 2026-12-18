@@ -31,6 +31,7 @@ services:
       --experimental-rpc-endpoint "listen-addr=127.0.0.1:${RPC_WS_PORT:-9945},methods=safe,max-request-size=150,max-response-size=150,max-connections=1500,rate-limit=${RPC_WS_RATE_LIMIT:-1200}"
       --state-pruning archive
       --blocks-pruning archive
+      --runtime-cache-size 32
       --no-mdns
       --no-private-ipv4
       --prometheus-external

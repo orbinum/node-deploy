@@ -31,7 +31,10 @@
 #
 # ─── Storage ─────────────────────────────────────────────────────────────────
 # Archive on both axes (--state-pruning / --blocks-pruning) so historical
-# queries answer.
+# queries answer. --runtime-cache-size 32 keeps every runtime spec compiled:
+# with the default 2, calls on blocks of older specs (eth_call, eth_getBalance,
+# metadata) evict each other and the current runtime, each one recompiles a
+# runtime (~2 s of every core), and block import stalls behind them.
 #
 # ─── Logs ────────────────────────────────────────────────────────────────────
 # Caddy's log is capped (50m x 3): its error log writes one ~2 KB line per
@@ -73,6 +76,7 @@ services:
       --out-peers 16
       --state-pruning archive
       --blocks-pruning archive
+      --runtime-cache-size 32
       --no-mdns
       --no-private-ipv4
       --prometheus-external
