@@ -69,11 +69,11 @@ Each proof sent logs `from <source> to <destination>`. A proof still being built
 
 ## Watchdog
 
-Tesseract restarts itself when a client goes stale for longer than its window in
-`relayer.toml`: 900 s for `ORBI`, 86,400 s for `PAS0`. `PAS0` needs a day because a proof
-that catches up after an outage takes far longer than 15 minutes. At 900 s it was killed every
-~11 minutes and never landed: on 2026-12-19 the container had restarted 933 times, ~98,700 Paseo
-blocks behind.
+Tesseract restarts itself when the bridge goes stale for longer than the window in `relayer.toml`.
+There is one window, on `SUBSTRATE-orbi`/`ORBI`, and it covers both directions; an entry for
+`PAS0` is ignored. It is a day because a proof that catches up after an outage takes far longer
+than 15 minutes: at 900 s it was killed every ~11 minutes and never landed (on 2026-12-19 the
+container had restarted 933 times, `PAS0` ~98,700 Paseo blocks behind).
 
 If `PAS0` gets no update for 7 days (its unbonding period), it expires on Orbinum and has to be
 reset with root. `docker inspect orbinum-tesseract --format '{{.RestartCount}}'` climbing fast is

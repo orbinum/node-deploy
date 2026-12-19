@@ -81,17 +81,18 @@ bridge looks healthy while every message is dropped.
 
 ## `[relayer]`: the watchdog
 
-`maximum_update_intervals` restarts Tesseract when a client goes stale. The monitor waits 600 s
-after start, then checks every 180 s.
+`maximum_update_intervals` restarts Tesseract when the bridge goes stale. The monitor waits 600 s
+after start, then checks every 180 s. One entry, `SUBSTRATE-orbi`/`ORBI`, and its window covers
+**both** directions: the monitor checks Hyperbridge's view of Orbinum (`ORBI`) and Orbinum's view of
+Hyperbridge (`PAS0`) against the same number. An entry for `KUSAMA-4009`/`PAS0` is ignored, since
+that is Hyperbridge itself (`tesseract/relayer/src/monitor.rs`).
 
-| Client | Window  | Why                                                                   |
-| ------ | ------- | --------------------------------------------------------------------- |
-| `ORBI` | `900`   | Our proofs land within minutes                                        |
-| `PAS0` | `86400` | After an outage the catch-up proof takes longer than any short window |
-
-With `PAS0` at 900 the watchdog killed the catch-up proof every ~11 minutes, so none ever landed
-(2026-12-19: 933 restarts, ~98,700 Paseo blocks behind). A day still restarts a dead task well
-before the 7-day unbonding period, after which `PAS0` expires on Orbinum and needs a root reset.
+The window is `86400`, a day, because after an outage the Hyperbridge → Orbinum catch-up proof
+walks the Paseo range block by block and takes far longer than minutes. At 900 the watchdog
+killed it every ~11 minutes, so none ever landed (2026-12-19: 933 restarts, ~98,700 Paseo blocks
+behind). A day still restarts a dead task well before the 7-day unbonding period, after which
+`PAS0` expires on Orbinum and needs a root reset. The cost: a stalled Orbinum → Hyperbridge
+direction also waits up to a day for its automatic restart.
 
 ## Optional: delivering to BSC testnet
 
