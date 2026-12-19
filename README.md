@@ -44,6 +44,7 @@ requirements and the commands you will use every day.
 | [Private RPC](docs/private-rpc.md)           | Run an archive node for your own use, reachable only locally |
 | [Telemetry](docs/telemetry.md)               | Know what a node reports, change it or opt out               |
 | [Node image and updates](docs/node-image.md) | Choose a tag, understand auto-updates, roll back, build      |
+| [Relayer config](docs/relayer-config.md)     | Fill `relayer.toml` for the Hyperbridge relayer              |
 | [Development](docs/development.md)           | Change this repo: layout, conventions, linting, tests        |
 
 ## Repository layout
