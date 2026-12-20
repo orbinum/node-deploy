@@ -32,5 +32,5 @@ para_ids = []
 
 [relayer]
 maximum_update_intervals = [
-    [{ state_id = "SUBSTRATE-orbi", consensus_state_id = "ORBI" }, 86400],
+    [{ state_id = "SUBSTRATE-orbi", consensus_state_id = "ORBI" }, 604800],
 ]
