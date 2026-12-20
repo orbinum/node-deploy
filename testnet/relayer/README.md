@@ -71,9 +71,9 @@ Each proof sent logs `from <source> to <destination>`. A proof still being built
 
 Tesseract restarts itself when the bridge goes stale for longer than the window in `relayer.toml`.
 There is one window, on `SUBSTRATE-orbi`/`ORBI`, and it covers both directions; an entry for
-`PAS0` is ignored. It is a day because a proof that catches up after an outage takes far longer
-than 15 minutes: at 900 s it was killed every ~11 minutes and never landed (on 2026-12-19 the
-container had restarted 933 times, `PAS0` ~98,700 Paseo blocks behind).
+`PAS0` is ignored. It is 7 days, the `PAS0` unbonding period: the monitor compares the last
+on-chain update with now, so a window shorter than the gap restarts Tesseract every ~13 minutes
+and a catch-up proof never lands (on 2026-12-19, 40 h behind, both 900 s and a day looped).
 
 If `PAS0` gets no update for 7 days (its unbonding period), it expires on Orbinum and has to be
 reset with root. `docker inspect orbinum-tesseract --format '{{.RestartCount}}'` climbing fast is

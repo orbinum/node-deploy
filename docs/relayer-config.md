@@ -87,12 +87,15 @@ after start, then checks every 180 s. One entry, `SUBSTRATE-orbi`/`ORBI`, and it
 Hyperbridge (`PAS0`) against the same number. An entry for `KUSAMA-4009`/`PAS0` is ignored, since
 that is Hyperbridge itself (`tesseract/relayer/src/monitor.rs`).
 
-The window is `86400`, a day, because after an outage the Hyperbridge → Orbinum catch-up proof
-walks the Paseo range block by block and takes far longer than minutes. At 900 the watchdog
-killed it every ~11 minutes, so none ever landed (2026-12-19: 933 restarts, ~98,700 Paseo blocks
-behind). A day still restarts a dead task well before the 7-day unbonding period, after which
-`PAS0` expires on Orbinum and needs a root reset. The cost: a stalled Orbinum → Hyperbridge
-direction also waits up to a day for its automatic restart.
+The window is `604800`, 7 days, the `PAS0` unbonding period. The monitor compares the chain's
+last update time with now, so once a direction is behind by more than the window, every check
+fails and Tesseract restarts ~13 minutes after each start, whatever it was doing. After an outage
+the Hyperbridge → Orbinum catch-up proof walks the Paseo range block by block, one GRANDPA set at
+a time, and a restart throws that work away. On 2026-12-19, ~98,700 Paseo blocks (~40 h) behind,
+900 killed it every ~11 minutes (933 restarts) and 86400 still every ~15, so none landed. Past
+7 days `PAS0` has expired on Orbinum and needs a root reset, which no restart fixes, so a longer
+window only catches a hung task. The cost: a stalled direction waits that long for its automatic
+restart; watch it with alerts, not with the watchdog.
 
 ## Optional: delivering to BSC testnet
 
