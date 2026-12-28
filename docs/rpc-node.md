@@ -230,7 +230,7 @@ docker exec orbinum-rpc-node curl -s -H "Content-Type: application/json" \
 The endpoint is ready to use as:
 
 - `https://rpc-1.testnet.orbinum.io` — HTTP RPC
-- `wss://rpc-1.testnet.orbinum.io` — WebSocket (Polkadot.js, Talisman)
+- `wss://rpc-1.testnet.orbinum.io` — WebSocket (`polkadot-api`, Talisman)
 
 ## Operating it
 
