@@ -67,7 +67,8 @@ docker exec orbinum-validator curl -s -H 'Content-Type: application/json' \
   http://localhost:9944
 
 # 2. Submit session.setKeys(keys = <keys>, proof = <proof>) from that same
-#    account: Polkadot.js Apps, Developer → Extrinsics.
+#    account, in the Hub (https://app.orbinum.network): Staking → Operate →
+#    Session keys → Paste keys. Polkadot.js Apps can't connect to Orbinum.
 
 # 3. Check the keystore really holds them. Must return true.
 docker exec orbinum-validator curl -s -H 'Content-Type: application/json' \
